@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: olympia-game
+    env: node
+    region: singapore   # gần Việt Nam nhất
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /data/olympia.db
+    disk:
+      name: olympia-data
+      mountPath: /data
+      sizeGB: 1

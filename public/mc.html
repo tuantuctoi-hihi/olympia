@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC Điều Hành - Olympia</title>
+<link rel="stylesheet" href="/css/common.css">
+<style>
+body { background:#111827; color:#e5e7eb; min-height:100vh; }
+.mc-layout { display:grid; grid-template-columns:280px 1fr 260px; min-height:100vh; }
+
+/* LEFT SIDEBAR */
+.sidebar { background:#1f2937; border-right:1px solid #374151; padding:20px 16px; display:flex; flex-direction:column; gap:16px; overflow-y:auto; }
+.sidebar-section h3 { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#6b7280; margin-bottom:10px; }
+
+/* ROUND SELECTOR */
+.round-btn { width:100%; padding:10px 14px; border:1.5px solid #374151; border-radius:8px; cursor:pointer; font-size:.85rem; font-weight:600; text-align:left; display:flex; align-items:center; gap:8px; transition:.15s; background:#111827; color:#d1d5db; }
+.round-btn:hover { border-color:#60a5fa; color:#60a5fa; }
+.round-btn.active { background:#1d4ed8; border-color:#3b82f6; color:#fff; }
+.round-btn .round-icon { font-size:1.1rem; }
+
+/* CENTER MAIN */
+.mc-main { padding:24px; overflow-y:auto; }
+.game-header { display:flex; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.game-title { font-size:1.3rem; font-weight:800; letter-spacing:.5px; }
+.game-id-box { font-family:monospace; font-size:1.2rem; font-weight:800; background:#fbbf24; color:#111827; padding:6px 18px; border-radius:10px; letter-spacing:3px; }
+.status-chip { padding:4px 14px; border-radius:20px; font-size:.82rem; font-weight:700; }
+.status-waiting { background:#374151; color:#9ca3af; }
+.status-playing { background:#065f46; color:#6ee7b7; }
+.status-finished { background:#7f1d1d; color:#fca5a5; }
+
+/* Question display */
+.question-card { background:#1f2937; border:1.5px solid #374151; border-radius:16px; padding:24px; margin-bottom:20px; animation:slideIn .2s; }
+.question-card .q-round-tag { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+.question-card .q-text { font-size:1.15rem; font-weight:600; line-height:1.6; color:#f9fafb; margin-bottom:16px; }
+.question-card .q-answer-box { background:#065f46; border:1px solid #059669; border-radius:10px; padding:14px 18px; font-size:1.1rem; font-weight:700; color:#6ee7b7; display:none; }
+.question-card .q-answer-box.show { display:block; }
+.question-card .q-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.option-item { background:#111827; border:1.5px solid #374151; padding:10px 14px; border-radius:8px; font-size:.9rem; cursor:pointer; transition:.15s; }
+.option-item:hover { border-color:#60a5fa; }
+.option-item.correct { background:#065f46; border-color:#059669; color:#6ee7b7; }
+.option-item.wrong { background:#7f1d1d; border-color:#b91c1c; color:#fca5a5; }
+.q-hint { background:#1e3a5f; border:1px solid #1d4ed8; border-radius:8px; padding:10px 14px; font-size:.88rem; color:#93c5fd; margin-top:10px; display:none; }
+.q-hint.show { display:block; }
+
+/* Timer display */
+.timer-display { font-size:3.5rem; font-weight:900; text-align:center; font-variant-numeric:tabular-nums; }
+.timer-display.green { color:#6ee7b7; }
+.timer-display.yellow { color:#fbbf24; }
+.timer-display.red { color:#f87171; animation:pulse .5s infinite alternate; }
+
+/* VCNV */
+.vcnv-word { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+.vcnv-letter { width:48px; height:56px; background:#1d4ed8; border:2px solid #3b82f6; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; font-weight:800; color:#fff; transition:.3s; }
+.vcnv-letter.hidden { background:#374151; border-color:#4b5563; color:transparent; }
+.vcnv-letter.space { background:transparent; border:none; width:24px; }
+
+/* Buzz queue */
+.buzz-list { display:flex; flex-direction:column; gap:8px; }
+.buzz-item { background:#1d4ed8; border:1px solid #3b82f6; border-radius:8px; padding:10px 14px; display:flex; align-items:center; gap:10px; animation:buzzerPop .3s; }
+.buzz-item .buzz-rank { font-size:1.2rem; font-weight:800; color:#fbbf24; min-width:28px; }
+.buzz-item .buzz-name { font-weight:600; }
+
+/* RIGHT SIDEBAR - Players */
+.players-panel { background:#1f2937; border-left:1px solid #374151; padding:20px 16px; overflow-y:auto; }
+.players-panel h3 { font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#6b7280; margin-bottom:14px; }
+.player-row { background:#111827; border:1.5px solid #374151; border-radius:10px; padding:14px; margin-bottom:10px; transition:.15s; }
+.player-row:hover { border-color:#4b5563; }
+.player-row .pname { font-weight:700; font-size:.95rem; }
+.player-row .pschool { font-size:.78rem; color:#6b7280; margin-top:2px; }
+.player-row .pscore { font-size:1.5rem; font-weight:900; color:#fbbf24; text-align:right; }
+.player-row .pscore-label { font-size:.7rem; color:#6b7280; text-align:right; }
+.score-ctrl { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.score-ctrl input { width:64px; background:#1f2937; border:1.5px solid #374151; border-radius:6px; padding:6px 8px; color:#f9fafb; font-size:.85rem; text-align:center; }
+.player-row.leader { border-color:#fbbf24; }
+
+/* History */
+.history-list { font-size:.8rem; }
+.history-item { padding:8px 10px; border-bottom:1px solid #1f2937; display:flex; gap:8px; align-items:center; }
+.history-item .h-score { font-weight:700; margin-left:auto; }
+.history-item.score .h-score { color:#6ee7b7; }
+.history-item.deduct .h-score { color:#f87171; }
+
+/* Controls bar */
+.controls-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; padding:16px; background:#1f2937; border-radius:12px; border:1px solid #374151; align-items:center; }
+
+/* Connect panel */
+.connect-panel { background:#1f2937; border:1.5px solid #374151; border-radius:16px; padding:32px; text-align:center; }
+.connect-panel .game-code { font-size:3rem; font-weight:900; letter-spacing:8px; color:#fbbf24; background:#111827; padding:16px 32px; border-radius:12px; display:inline-block; margin:16px 0; }
+.connect-panel .share-urls { display:grid; gap:8px; margin-top:16px; text-align:left; }
+.share-url-row { background:#111827; border:1px solid #374151; border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; font-size:.82rem; }
+.share-url-row .url { font-family:monospace; color:#93c5fd; }
+
+@media(max-width:900px) { .mc-layout{grid-template-columns:1fr} .sidebar,.players-panel{display:none} }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Join screen -->
+<div id="join-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#111827;">
+  <div style="background:#1f2937;border:1px solid #374151;border-radius:16px;padding:40px;width:100%;max-width:420px;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:8px;">🎙️</div>
+    <h1 style="font-size:1.4rem;margin-bottom:8px;color:#f9fafb;">MC Điều Hành</h1>
+    <p style="color:#9ca3af;font-size:.9rem;margin-bottom:24px;">Nhập mã phòng để bắt đầu điều hành</p>
+    <div class="form-group" style="text-align:left;">
+      <label style="color:#d1d5db;">Mã Phòng</label>
+      <input id="join-game-id" type="text" placeholder="VD: ABC12345" style="text-transform:uppercase;font-size:1.2rem;font-family:monospace;letter-spacing:2px;">
+    </div>
+    <button class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;" onclick="joinGame()">Vào Phòng</button>
+    <div style="margin-top:12px;font-size:.82rem;color:#6b7280;"><a href="/admin" style="color:#60a5fa;">Tạo phòng mới tại Admin</a></div>
+  </div>
+</div>
+
+<!-- MC Main -->
+<div id="mc-screen" style="display:none;">
+<div class="mc-layout">
+  <!-- LEFT: Round nav + history -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <h3>Phần Thi</h3>
+      <button class="round-btn active" id="rb-khoiding" onclick="setRound('khoiding')">
+        <span class="round-icon">🟦</span> Khởi Động
+      </button>
+      <button class="round-btn" id="rb-vuotcnv" onclick="setRound('vuotcnv')">
+        <span class="round-icon">🔷</span> Vượt Chướng Ngại Vật
+      </button>
+      <button class="round-btn" id="rb-tangtoc" onclick="setRound('tangtoc')">
+        <span class="round-icon">🟩</span> Tăng Tốc
+      </button>
+      <button class="round-btn" id="rb-vedich" onclick="setRound('vedich')">
+        <span class="round-icon">🟧</span> Về Đích
+      </button>
+    </div>
+    <div class="sidebar-section" style="flex:1;">
+      <h3>Lịch Sử</h3>
+      <div class="history-list" id="history-list"></div>
+    </div>
+    <button class="btn btn-danger" style="width:100%;" onclick="endGame()">🏁 Kết Thúc Trò Chơi</button>
+  </div>
+
+  <!-- CENTER: Main controls -->
+  <div class="mc-main">
+    <div class="game-header">
+      <div class="game-title" id="game-name-label">-</div>
+      <div class="game-id-box" id="game-id-label">----</div>
+      <div id="game-status-chip" class="status-chip status-waiting">Chờ</div>
+      <button class="btn btn-success" id="btn-start" onclick="startGame()">▶ Bắt Đầu</button>
+      <button class="btn btn-secondary btn-sm" onclick="reloadQ()">🔄 Tải lại câu hỏi</button>
+    </div>
+
+    <!-- Connect info -->
+    <div class="connect-panel" id="connect-panel">
+      <div style="color:#9ca3af;font-size:.9rem;">Mã phòng cho thí sinh và khán giả</div>
+      <div class="game-code" id="connect-code">----</div>
+      <div class="share-urls" id="share-urls"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-bar" id="controls-bar" style="margin-top:20px;">
+      <button class="btn btn-primary" onclick="nextQuestion()" id="btn-next-q">▶ Câu tiếp theo</button>
+      <button class="btn btn-warning" onclick="revealAnswer()" id="btn-reveal">👁 Hiện đáp án</button>
+      <button class="btn btn-success" onclick="advanceQ()" id="btn-adv">⏭ Qua câu</button>
+      <div id="timer-display" class="timer-display green">--</div>
+      <div id="round-info" style="font-size:.82rem;color:#9ca3af;margin-left:auto;"></div>
+    </div>
+
+    <!-- VCNV controls -->
+    <div id="vcnv-controls" style="display:none;" class="controls-bar">
+      <button class="btn btn-primary" onclick="vcnvReveal()">🔤 Hiện chữ cái</button>
+      <button class="btn btn-secondary" onclick="vcnvReset()">🔄 Reset</button>
+      <div class="vcnv-word" id="vcnv-word" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 auto;"></div>
+    </div>
+
+    <!-- Buzz queue (Tăng tốc) -->
+    <div id="buzz-panel" style="display:none;margin-bottom:20px;">
+      <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin-bottom:10px;">🔔 Hàng Buzz</h3>
+      <div class="buzz-list" id="buzz-list"></div>
+    </div>
+
+    <!-- Active Question -->
+    <div id="question-area"></div>
+
+    <!-- Round config info -->
+    <div id="round-desc" style="background:#1f2937;border:1px solid #374151;border-radius:10px;padding:14px 18px;font-size:.88rem;color:#9ca3af;margin-top:20px;"></div>
+  </div>
+
+  <!-- RIGHT: Players -->
+  <div class="players-panel">
+    <h3>Thí Sinh (</h3>
+    <div id="players-list"></div>
+    <h3 style="margin-top:16px;">Bảng Điểm</h3>
+    <div id="score-board"></div>
+  </div>
+</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let socket, gameId, state = null;
+let timerInterval = null;
+
+const ROUND_LABELS = { khoiding:'Khởi Động', vuotcnv:'VCNV', tangtoc:'Tăng Tốc', vedich:'Về Đích' };
+const ROUND_COLORS = { khoiding:'#3b82f6', vuotcnv:'#8b5cf6', tangtoc:'#10b981', vedich:'#f59e0b' };
+
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+// Auto join if ?game= param
+const urlGame = new URLSearchParams(location.search).get('game');
+if (urlGame) {
+  document.getElementById('join-game-id').value = urlGame;
+  window.addEventListener('DOMContentLoaded', () => { setTimeout(joinGame, 300); });
+}
+
+function joinGame() {
+  gameId = document.getElementById('join-game-id').value.trim().toUpperCase();
+  if (!gameId) { toast('Nhập mã phòng', 'error'); return; }
+  socket = io();
+  socket.on('connect', () => {
+    socket.emit('join', { gameId, role: 'mc' });
+  });
+  socket.on('joined', () => {
+    document.getElementById('join-screen').style.display = 'none';
+    document.getElementById('mc-screen').style.display = 'block';
+    toast('Đã vào phòng ' + gameId, 'success');
+  });
+  socket.on('error', msg => toast(msg, 'error'));
+  socket.on('state', s => { state = s; renderState(); });
+  socket.on('notification', d => toast(d.message, d.type || 'info'));
+  socket.on('gameEnd', onGameEnd);
+  socket.on('timerEnd', () => { clearTimerDisplay(); toast('Hết giờ!', 'error'); });
+}
+
+function emit(ev, data) { socket?.emit(ev, { gameId, ...data }); }
+
+// --- STATE RENDER ---
+function renderState() {
+  if (!state) return;
+  document.getElementById('game-name-label').textContent = state.gameName;
+  document.getElementById('game-id-label').textContent = state.gameId;
+  document.getElementById('connect-code').textContent = state.gameId;
+
+  const base = location.origin;
+  document.getElementById('share-urls').innerHTML = `
+    <div class="share-url-row"><span>Thí sinh:</span><span class="url">${base}/player?game=${state.gameId}</span></div>
+    <div class="share-url-row"><span>Khán giả:</span><span class="url">${base}/audience?game=${state.gameId}</span></div>
+    <div class="share-url-row"><span>MC:</span><span class="url">${base}/mc?game=${state.gameId}</span></div>
+  `;
+
+  const statusMap = { waiting:'Chờ', playing:'Đang chơi', finished:'Kết thúc' };
+  const statusClass = { waiting:'status-waiting', playing:'status-playing', finished:'status-finished' };
+  const chip = document.getElementById('game-status-chip');
+  chip.textContent = statusMap[state.status] || state.status;
+  chip.className = 'status-chip ' + (statusClass[state.status] || 'status-waiting');
+  document.getElementById('btn-start').style.display = state.status === 'waiting' ? '' : 'none';
+
+  // Update round buttons
+  ['khoiding','vuotcnv','tangtoc','vedich'].forEach(r => {
+    document.getElementById('rb-'+r)?.classList.toggle('active', state.currentRound === r);
+  });
+
+  // Round info
+  const cfg = state.roundConfig || {};
+  document.getElementById('round-info').textContent = `Câu ${state.currentQuestionIdx + 1} / ${state.totalQuestions || '?'}`;
+  document.getElementById('round-desc').textContent = `🎯 ${state.roundName}: ${cfg.description || ''}`;
+
+  // VCNV controls
+  document.getElementById('vcnv-controls').style.display = state.currentRound === 'vuotcnv' ? '' : 'none';
+  document.getElementById('buzz-panel').style.display = state.currentRound === 'tangtoc' ? '' : 'none';
+
+  renderQuestion();
+  renderPlayers();
+  renderBuzz();
+  renderHistory();
+
+  // Timer
+  if (state.roundState === 'question' && state.activeQuestion) {
+    startTimerDisplay(state.activeQuestion.time_limit || 15);
+  } else if (state.roundState !== 'question') {
+    clearTimerDisplay();
+  }
+}
+
+function renderQuestion() {
+  if (!state) return;
+  const aq = state.activeQuestion;
+  const el = document.getElementById('question-area');
+  if (!aq) {
+    el.innerHTML = `<div style="text-align:center;padding:48px;color:#4b5563;">
+      <div style="font-size:3rem;margin-bottom:12px;">🎯</div>
+      <div style="font-size:1.1rem;">Nhấn <strong>"Câu tiếp theo"</strong> để bắt đầu phần thi <strong>${state.roundName}</strong></div>
+      <div style="font-size:.85rem;color:#6b7280;margin-top:8px;">${state.roundConfig?.description||''}</div>
+    </div>`;
+    return;
+  }
+
+  const options = aq.options ? aq.options.split('|').filter(Boolean) : [];
+  const showAnswer = state.roundState === 'answered';
+
+  // VCNV word display
+  if (state.currentRound === 'vuotcnv') {
+    const letters = state.vcnvLetters?.length ? state.vcnvLetters : (aq.answer||'').split('').map(() => '_');
+    document.getElementById('vcnv-word').innerHTML = letters.map((l, i) =>
+      l === ' ' ? '<div class="vcnv-letter space"></div>' :
+      `<div class="vcnv-letter ${l==='_'?'hidden':''}">${l==='_'?'':l}</div>`
+    ).join('');
+  }
+
+  el.innerHTML = `
+    <div class="question-card">
+      <div class="q-round-tag" style="color:${ROUND_COLORS[state.currentRound]||'#60a5fa'}">
+        ${state.roundName} — Câu ${state.currentQuestionIdx + 1}
+      </div>
+      <div class="q-text">${escHtml(aq.question)}</div>
+      ${aq.hint ? `<div class="q-hint ${showAnswer?'show':''}">💡 Gợi ý: ${escHtml(aq.hint)}</div>` : ''}
+      ${options.length ? `
+        <div class="q-options">
+          ${options.map((o,i) => {
+            const isCorrect = showAnswer && o.trim().toLowerCase() === aq.answer.trim().toLowerCase();
+            return `<div class="option-item ${isCorrect?'correct':''}" onclick="highlightOption(this,'${escHtml(aq.answer)}','${escHtml(o)}')">${'ABCD'[i]}. ${escHtml(o)}</div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+      <div class="q-answer-box ${showAnswer?'show':''}">✅ Đáp Án: ${escHtml(aq.answer)}</div>
+    </div>
+  `;
+}
+
+function highlightOption(el, correctAnswer, selected) {
+  document.querySelectorAll('.option-item').forEach(o => o.classList.remove('correct','wrong'));
+  const isCorrect = selected.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
+  el.classList.add(isCorrect ? 'correct' : 'wrong');
+}
+
+function renderPlayers() {
+  const el = document.getElementById('players-list');
+  const sb = document.getElementById('score-board');
+  if (!state?.players?.length) {
+    el.innerHTML = '<div style="color:#6b7280;font-size:.85rem;">Chưa có thí sinh</div>';
+    sb.innerHTML = '';
+    return;
+  }
+  const sorted = [...state.players].sort((a,b) => b.score - a.score);
+  el.innerHTML = state.players.map(p => `
+    <div class="player-row ${p.id === sorted[0]?.id ? 'leader' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div class="pname">${escHtml(p.name)}</div><div class="pschool">${escHtml(p.school||'')}</div></div>
+        <div><div class="pscore">${p.score}</div><div class="pscore-label">điểm</div></div>
+      </div>
+      <div class="score-ctrl">
+        <input type="number" id="sc-${p.id}" value="${state.activeQuestion?.score||10}" min="0" max="200">
+        <button class="btn btn-success btn-sm" onclick="awardScore(${p.id})">+</button>
+        <button class="btn btn-danger btn-sm" onclick="deductScore(${p.id})">-</button>
+      </div>
+    </div>
+  `).join('');
+
+  sb.innerHTML = sorted.map((p,i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #374151;">
+      <span style="font-size:1rem;min-width:24px;">${['🥇','🥈','🥉','4️⃣'][i]||i+1}</span>
+      <span style="flex:1;font-size:.88rem;font-weight:600;">${escHtml(p.name)}</span>
+      <span style="font-weight:800;color:#fbbf24;">${p.score}</span>
+    </div>
+  `).join('');
+}
+
+function renderBuzz() {
+  const el = document.getElementById('buzz-list');
+  if (!state?.buzzQueue?.length) { el.innerHTML = '<div style="color:#6b7280;font-size:.85rem;">Chưa có ai buzz</div>'; return; }
+  el.innerHTML = state.buzzQueue.map((b,i) => `
+    <div class="buzz-item">
+      <span class="buzz-rank">${i+1}</span>
+      <span class="buzz-name">${escHtml(b.playerName)}</span>
+      ${i===0?'<span style="margin-left:auto;font-size:.8rem;background:#fbbf24;color:#111;padding:2px 10px;border-radius:12px;font-weight:700;">ĐƯỢC TRẢ LỜI</span>':''}
+    </div>
+  `).join('');
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (!state?.history?.length) { el.innerHTML = '<div style="color:#6b7280;font-size:.8rem;">Chưa có hoạt động</div>'; return; }
+  el.innerHTML = [...state.history].reverse().map(h => `
+    <div class="history-item ${h.type}">
+      <span>${escHtml(h.playerName)}</span>
+      <span class="h-score">${h.type==='deduct'?'-':'+'}${h.score}đ</span>
+    </div>
+  `).join('');
+}
+
+// Timer
+let timerStarted = false;
+let timerSeconds = 0;
+function startTimerDisplay(seconds) {
+  clearTimerDisplay();
+  timerSeconds = seconds;
+  renderTimer(timerSeconds);
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    if (timerSeconds <= 0) { clearTimerDisplay(); return; }
+    renderTimer(timerSeconds);
+  }, 1000);
+}
+function clearTimerDisplay() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const el = document.getElementById('timer-display');
+  el.textContent = '--';
+  el.className = 'timer-display green';
+}
+function renderTimer(s) {
+  const el = document.getElementById('timer-display');
+  el.textContent = s;
+  el.className = 'timer-display ' + (s > 10 ? 'green' : s > 5 ? 'yellow' : 'red');
+}
+
+// Controls
+function startGame() { emit('mc:startGame', {}); }
+function setRound(r) { if(confirm(`Chuyển sang phần thi: ${ROUND_LABELS[r]}?`)) emit('mc:setRound',{round:r}); }
+function nextQuestion() { emit('mc:nextQuestion', {}); }
+function revealAnswer() { emit('mc:revealAnswer', {}); }
+function advanceQ() { emit('mc:advanceQuestion', {}); }
+function reloadQ() { emit('mc:reloadQuestions', {}); }
+function endGame() { if(confirm('Kết thúc trò chơi?')) emit('mc:endGame', {}); }
+function vcnvReveal() { emit('mc:vcnvReveal', {}); }
+function vcnvReset() { emit('mc:vcnvReset', {}); }
+
+function awardScore(playerId) {
+  const score = parseInt(document.getElementById('sc-'+playerId)?.value || 10);
+  emit('mc:awardScore', { playerId, score });
+}
+function deductScore(playerId) {
+  const score = parseInt(document.getElementById('sc-'+playerId)?.value || 10);
+  emit('mc:deductScore', { playerId, score });
+}
+
+function onGameEnd(data) {
+  const w = data.winner;
+  toast(`🏆 Kết thúc! Người chiến thắng: ${w?.name} (${w?.score} điểm)`, 'success');
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

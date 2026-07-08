@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đường Lên Đỉnh Olympia</title>
+<link rel="stylesheet" href="/css/common.css">
+<style>
+body { background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #01579b 100%); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+.home-container { text-align:center; color:#fff; padding:40px; }
+.logo { font-size:3rem; font-weight:900; letter-spacing:2px; text-shadow:0 4px 20px rgba(0,0,0,0.5); }
+.logo span { color:#FFD700; }
+.subtitle { font-size:1.2rem; opacity:.85; margin:12px 0 48px; letter-spacing:1px; }
+.nav-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; max-width:500px; margin:0 auto; }
+.nav-card { background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.25); border-radius:16px; padding:32px 20px; cursor:pointer; transition:.2s; text-decoration:none; color:#fff; }
+.nav-card:hover { background:rgba(255,255,255,0.22); transform:translateY(-4px); }
+.nav-card .icon { font-size:2.4rem; display:block; margin-bottom:12px; }
+.nav-card .label { font-size:1rem; font-weight:600; letter-spacing:.5px; }
+.nav-card .desc { font-size:.78rem; opacity:.75; margin-top:6px; }
+.footer { margin-top:48px; font-size:.8rem; opacity:.5; }
+</style>
+</head>
+<body>
+<div class="home-container">
+  <div class="logo">ĐƯỜNG LÊN <span>ĐỈNH OLYMPIA</span></div>
+  <div class="subtitle">Web Game Show Tri Thức</div>
+  <div class="nav-grid">
+    <a href="/admin" class="nav-card">
+      <span class="icon">⚙️</span>
+      <div class="label">Quản Trị</div>
+      <div class="desc">Nhập câu hỏi, quản lý trò chơi</div>
+    </a>
+    <a href="/mc" class="nav-card">
+      <span class="icon">🎙️</span>
+      <div class="label">MC / Khán Giả</div>
+      <div class="desc">Điều hành trò chơi trực tiếp</div>
+    </a>
+    <a href="/player" class="nav-card">
+      <span class="icon">🎓</span>
+      <div class="label">Thí Sinh</div>
+      <div class="desc">Tham gia thi đấu</div>
+    </a>
+    <a href="/audience" class="nav-card">
+      <span class="icon">👥</span>
+      <div class="label">Khán Giả</div>
+      <div class="desc">Theo dõi bảng điểm live</div>
+    </a>
+  </div>
+  <div class="footer">Powered by Đường Lên Đỉnh Olympia Engine &copy; 2024</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+db/olympia.db
+uploads/
+*.db
+*.log
+.env
+.DS_Store

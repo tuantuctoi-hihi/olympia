@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khán Giả - Đường Lên Đỉnh Olympia</title>
+<link rel="stylesheet" href="/css/common.css">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#0a0e1a; min-height:100vh; color:#e2e8f0; font-family:'Segoe UI',system-ui,sans-serif; }
+
+/* Header banner */
+.aud-header { background:linear-gradient(135deg,#1e3a8a,#312e81,#1e1b4b); padding:24px 32px; text-align:center; border-bottom:2px solid rgba(99,102,241,.4); position:relative; overflow:hidden; }
+.aud-header::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%236366f1' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.banner-title { font-size:2.2rem; font-weight:900; letter-spacing:3px; text-shadow:0 2px 20px rgba(99,102,241,.6); position:relative; }
+.banner-title span { color:#fbbf24; }
+.banner-sub { font-size:.9rem; color:#94a3b8; margin-top:6px; position:relative; }
+.game-code-pill { display:inline-block; background:rgba(251,191,36,.15); border:1.5px solid rgba(251,191,36,.4); color:#fbbf24; padding:4px 18px; border-radius:20px; font-family:monospace; font-size:1rem; font-weight:700; letter-spacing:2px; margin-top:8px; }
+
+/* Join screen */
+.join-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; }
+.join-card { background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.12); border-radius:20px; padding:48px 36px; text-align:center; width:100%; max-width:400px; }
+.join-card h2 { font-size:1.4rem; margin-bottom:8px; }
+.join-card p { color:#94a3b8; margin-bottom:28px; }
+.join-card input { background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.2); color:#f1f5f9; border-radius:10px; padding:14px 18px; width:100%; font-size:1.1rem; font-family:monospace; letter-spacing:2px; text-align:center; text-transform:uppercase; }
+.join-card input:focus { outline:none; border-color:#6366f1; }
+
+/* Main layout */
+.aud-layout { display:grid; grid-template-columns:1fr 360px; gap:0; min-height:calc(100vh - 130px); }
+.aud-main { padding:28px; overflow-y:auto; }
+.aud-side { background:rgba(255,255,255,.03); border-left:1px solid rgba(255,255,255,.08); padding:24px 20px; overflow-y:auto; }
+
+/* Round pill */
+.round-now { display:inline-flex; align-items:center; gap:8px; background:rgba(99,102,241,.2); border:1.5px solid rgba(99,102,241,.4); padding:8px 20px; border-radius:20px; font-size:.88rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:24px; }
+.round-dot { width:10px; height:10px; border-radius:50%; background:#6366f1; animation:pulse .8s infinite alternate; }
+
+/* Question display */
+.q-display { background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.1); border-radius:20px; padding:32px; margin-bottom:24px; animation:slideIn .3s; }
+.q-display .q-label { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:12px; }
+.q-display .q-text { font-size:1.3rem; font-weight:700; line-height:1.65; color:#f1f5f9; margin-bottom:20px; }
+.q-display .q-options-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+.q-opt { background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.12); border-radius:12px; padding:12px 16px; font-size:.95rem; display:flex; align-items:center; gap:10px; transition:.2s; }
+.q-opt.correct { background:rgba(5,150,105,.2); border-color:#059669; color:#6ee7b7; }
+.q-opt.highlighted { border-color:#6366f1; background:rgba(99,102,241,.15); }
+.q-opt-letter { width:30px; height:30px; border-radius:7px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem; flex-shrink:0; }
+.q-answer { background:rgba(5,150,105,.15); border:2px solid #059669; border-radius:12px; padding:16px 20px; font-size:1.1rem; font-weight:700; color:#6ee7b7; display:none; animation:slideIn .2s; }
+.q-answer.visible { display:block; }
+
+/* Timer ring */
+.aud-timer-wrap { text-align:center; margin-bottom:24px; }
+.aud-timer-num { font-size:4rem; font-weight:900; font-variant-numeric:tabular-nums; }
+.aud-timer-num.green { color:#6ee7b7; }
+.aud-timer-num.yellow { color:#fbbf24; }
+.aud-timer-num.red { color:#f87171; animation:pulse .4s infinite alternate; }
+.aud-timer-label { font-size:.8rem; color:#64748b; margin-top:-4px; }
+
+/* VCNV display */
+.vcnv-display { text-align:center; }
+.vcnv-word-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:24px 0; }
+.vcnv-cell { width:64px; height:72px; border:3px solid; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:900; transition:.4s; }
+.vcnv-cell.show { background:rgba(99,102,241,.25); border-color:#6366f1; color:#a5b4fc; }
+.vcnv-cell.hidden { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.15); color:transparent; }
+
+/* Buzz live */
+.buzz-live { margin-bottom:16px; }
+.buzz-live h4 { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:10px; }
+.buzz-item-aud { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:10px 14px; margin-bottom:8px; animation:buzzerPop .3s; }
+.buzz-item-aud.first { border-color:#fbbf24; background:rgba(251,191,36,.1); }
+.buzz-rank-aud { font-size:1.2rem; font-weight:800; min-width:28px; color:#fbbf24; }
+
+/* Scoreboard */
+.aud-score h3 { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:16px; }
+.player-score-card { background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.08); border-radius:14px; padding:16px; margin-bottom:12px; transition:.2s; }
+.player-score-card.leader { border-color:#fbbf24; background:rgba(251,191,36,.08); }
+.ps-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.ps-rank { font-size:1.5rem; min-width:32px; }
+.ps-name { font-weight:700; font-size:1rem; flex:1; }
+.ps-score-num { font-size:1.8rem; font-weight:900; color:#fbbf24; }
+.ps-score-label { font-size:.7rem; color:#64748b; }
+.ps-school { font-size:.78rem; color:#64748b; }
+.ps-bar-wrap { background:rgba(255,255,255,.1); border-radius:4px; height:6px; overflow:hidden; margin-top:8px; }
+.ps-bar { height:100%; border-radius:4px; background:linear-gradient(90deg,#6366f1,#8b5cf6); transition:width .5s; }
+
+/* Activity log */
+.activity-log h3 { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:10px; margin-top:20px; }
+.log-item { padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.05); font-size:.82rem; display:flex; gap:8px; color:#94a3b8; }
+.log-item .log-score { margin-left:auto; font-weight:700; }
+.log-item.score .log-score { color:#6ee7b7; }
+.log-item.deduct .log-score { color:#f87171; }
+
+.idle-state { text-align:center; padding:80px 20px; }
+.idle-state .idle-icon { font-size:5rem; margin-bottom:20px; }
+.idle-state .idle-msg { font-size:1.2rem; color:#94a3b8; }
+
+@media(max-width:768px) { .aud-layout{grid-template-columns:1fr} .aud-side{border-left:none;border-top:1px solid rgba(255,255,255,.08)} .banner-title{font-size:1.5rem} }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- JOIN -->
+<div id="join-screen" class="join-wrap">
+  <div class="join-card">
+    <div style="font-size:3rem;margin-bottom:12px;">📺</div>
+    <h2>Theo Dõi Trực Tiếp</h2>
+    <p>Nhập mã phòng để xem bảng điểm và câu hỏi live</p>
+    <input id="join-game-id" type="text" placeholder="MÃ PHÒNG" maxlength="10">
+    <button class="btn btn-primary btn-lg" style="width:100%;margin-top:16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);" onclick="joinAudience()">Vào Xem 👥</button>
+  </div>
+</div>
+
+<!-- AUDIENCE SCREEN -->
+<div id="aud-screen" style="display:none;">
+  <div class="aud-header">
+    <div class="banner-title">ĐƯỜNG LÊN <span>ĐỈNH OLYMPIA</span></div>
+    <div class="banner-sub">Theo dõi trực tiếp</div>
+    <div class="game-code-pill" id="aud-code">----</div>
+  </div>
+  <div class="aud-layout">
+    <div class="aud-main">
+      <div class="round-now" id="round-now-el">
+        <span class="round-dot"></span>
+        <span id="round-name-label">Khởi Động</span>
+      </div>
+      <div id="aud-main-content"></div>
+    </div>
+    <div class="aud-side">
+      <div class="aud-score">
+        <h3>🏆 Bảng Điểm</h3>
+        <div id="aud-scoreboard"></div>
+      </div>
+      <div class="buzz-live" id="buzz-live-el" style="display:none;">
+        <h4>🔔 Buzz Queue</h4>
+        <div id="aud-buzz-list"></div>
+      </div>
+      <div class="activity-log">
+        <h3>📜 Hoạt Động</h3>
+        <div id="aud-log"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let socket, gameId, state = null;
+let timerInterval = null;
+
+const urlGame = new URLSearchParams(location.search).get('game');
+if (urlGame) document.getElementById('join-game-id').value = urlGame;
+
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+function joinAudience() {
+  gameId = document.getElementById('join-game-id').value.trim().toUpperCase();
+  if (!gameId) { toast('Nhập mã phòng','error'); return; }
+  socket = io();
+  socket.on('connect', () => socket.emit('join', { gameId, role:'audience' }));
+  socket.on('joined', () => {
+    document.getElementById('join-screen').style.display = 'none';
+    document.getElementById('aud-screen').style.display = 'block';
+    document.getElementById('aud-code').textContent = gameId;
+    toast('Đang theo dõi phòng ' + gameId, 'success');
+  });
+  socket.on('error', msg => toast(msg, 'error'));
+  socket.on('state', s => { state = s; renderAudience(); });
+  socket.on('notification', d => toast(d.message, d.type||'info'));
+  socket.on('timerEnd', () => { clearTimer(); toast('Hết giờ!','error'); });
+  socket.on('revealAnswer', d => toast('Đáp án: ' + d.answer, 'info'));
+  socket.on('gameEnd', d => {
+    const w = d.winner;
+    toast(`🏆 KẾT THÚC! ${w?w.name+' – '+w.score+' điểm':''}`, 'success');
+  });
+}
+
+function renderAudience() {
+  if (!state) return;
+  document.getElementById('round-name-label').textContent = state.roundName || 'Khởi Động';
+
+  renderScoreboard();
+  renderMainContent();
+  renderBuzz();
+  renderLog();
+
+  if (state.roundState === 'question' && state.activeQuestion) {
+    startTimer(state.activeQuestion.time_limit || 15);
+  } else if (state.roundState !== 'question') {
+    clearTimer();
+  }
+}
+
+function renderMainContent() {
+  const el = document.getElementById('aud-main-content');
+  if (!state) return;
+
+  if (state.status === 'waiting') {
+    el.innerHTML = `<div class="idle-state"><div class="idle-icon">⏳</div><div class="idle-msg">Đang chờ bắt đầu...</div><div style="margin-top:12px;color:#64748b;">Mã phòng: <strong style="color:#fbbf24;">${state.gameId}</strong></div></div>`;
+    return;
+  }
+  if (state.status === 'finished') {
+    const winner = [...(state.players||[])].sort((a,b)=>b.score-a.score)[0];
+    el.innerHTML = `<div class="idle-state"><div class="idle-icon">🏆</div><div class="idle-msg">Trò chơi kết thúc!</div>${winner?`<div style="margin-top:16px;font-size:1.2rem;color:#fbbf24;font-weight:800;">🥇 ${escHtml(winner.name)} — ${winner.score} điểm</div>`:''}</div>`;
+    return;
+  }
+
+  const aq = state.activeQuestion;
+  if (!aq || state.roundState === 'idle') {
+    el.innerHTML = `<div class="idle-state"><div class="idle-icon">🎯</div><div class="idle-msg">Chuẩn bị câu hỏi...</div></div>`;
+    return;
+  }
+
+  const showAnswer = state.roundState === 'answered';
+  const options = aq.options ? aq.options.split('|').filter(Boolean) : [];
+
+  // Timer
+  const timerHtml = `
+    <div class="aud-timer-wrap">
+      <div class="aud-timer-num green" id="aud-timer-num">${aq.time_limit||15}</div>
+      <div class="aud-timer-label">giây</div>
+    </div>
+  `;
+
+  if (state.currentRound === 'vuotcnv') {
+    const letters = state.vcnvLetters?.length ? state.vcnvLetters : aq.answer.split('').map(()=>'_');
+    el.innerHTML = `
+      ${timerHtml}
+      <div class="q-display">
+        <div class="q-label">Vượt Chướng Ngại Vật</div>
+        <div class="q-text">${escHtml(aq.question)}</div>
+        <div class="vcnv-display">
+          <div class="vcnv-word-row">
+            ${letters.map(l => l===' '?'<div style="width:20px;"></div>':`<div class="vcnv-cell ${l==='_'?'hidden':'show'}">${l==='_'?'':l}</div>`).join('')}
+          </div>
+        </div>
+        <div class="q-answer ${showAnswer?'visible':''}">✅ Từ Khoá: ${escHtml(aq.answer)}</div>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    ${timerHtml}
+    <div class="q-display">
+      <div class="q-label">${escHtml(state.roundName)} — Câu ${state.currentQuestionIdx+1} / ${state.totalQuestions||'?'}</div>
+      <div class="q-text">${escHtml(aq.question)}</div>
+      ${options.length ? `
+        <div class="q-options-grid">
+          ${options.map((o,i) => {
+            const isCorrect = showAnswer && o.trim().toLowerCase() === aq.answer.trim().toLowerCase();
+            return `<div class="q-opt ${isCorrect?'correct':''}"><span class="q-opt-letter">${'ABCD'[i]}</span>${escHtml(o)}</div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+      ${aq.hint && showAnswer ? `<div style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);border-radius:8px;padding:10px 14px;font-size:.88rem;color:#93c5fd;margin-bottom:12px;">💡 ${escHtml(aq.hint)}</div>` : ''}
+      <div class="q-answer ${showAnswer?'visible':''}">✅ Đáp Án: ${escHtml(aq.answer)}</div>
+    </div>
+  `;
+}
+
+function renderScoreboard() {
+  const el = document.getElementById('aud-scoreboard');
+  if (!state?.players?.length) { el.innerHTML='<div style="color:#64748b;font-size:.85rem;padding:12px 0;">Chưa có thí sinh</div>'; return; }
+  const sorted = [...state.players].sort((a,b)=>b.score-a.score);
+  const maxScore = sorted[0]?.score || 1;
+  el.innerHTML = sorted.map((p,i) => `
+    <div class="player-score-card ${i===0?'leader':''}">
+      <div class="ps-top">
+        <span class="ps-rank">${['🥇','🥈','🥉','4️⃣'][i]||i+1}</span>
+        <div style="flex:1;">
+          <div class="ps-name">${escHtml(p.name)}</div>
+          <div class="ps-school">${escHtml(p.school||'')}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="ps-score-num">${p.score}</div>
+          <div class="ps-score-label">điểm</div>
+        </div>
+      </div>
+      <div class="ps-bar-wrap"><div class="ps-bar" style="width:${Math.max(4,(p.score/maxScore)*100).toFixed(1)}%"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderBuzz() {
+  const el = document.getElementById('aud-buzz-list');
+  const wrap = document.getElementById('buzz-live-el');
+  if (state?.currentRound !== 'tangtoc') { wrap.style.display='none'; return; }
+  wrap.style.display = '';
+  if (!state?.buzzQueue?.length) { el.innerHTML='<div style="color:#64748b;font-size:.82rem;">Chờ buzz...</div>'; return; }
+  el.innerHTML = state.buzzQueue.map((b,i) => `
+    <div class="buzz-item-aud ${i===0?'first':''}">
+      <span class="buzz-rank-aud">${i+1}</span>
+      <span style="font-weight:600;">${escHtml(b.playerName)}</span>
+      ${i===0?'<span style="margin-left:auto;font-size:.75rem;background:#fbbf24;color:#111;padding:2px 8px;border-radius:10px;font-weight:700;">TRẢ LỜI</span>':''}
+    </div>
+  `).join('');
+}
+
+function renderLog() {
+  const el = document.getElementById('aud-log');
+  if (!state?.history?.length) { el.innerHTML='<div style="color:#64748b;font-size:.82rem;">Chưa có hoạt động</div>'; return; }
+  el.innerHTML = [...state.history].reverse().slice(0,12).map(h => `
+    <div class="log-item ${h.type}">
+      <span>${escHtml(h.playerName)}</span>
+      <span style="flex:1;text-align:center;font-size:.75rem;">${h.type==='answer'?(h.correct?'✅':'❌'):h.type==='deduct'?'⬇️':'⬆️'}</span>
+      <span class="log-score">${h.type==='deduct'?'-':'+'}${h.score}đ</span>
+    </div>
+  `).join('');
+}
+
+// Timer
+let audTimerInterval = null;
+function startTimer(seconds) {
+  clearTimer();
+  let rem = seconds;
+  updateTimerNum(rem);
+  audTimerInterval = setInterval(() => {
+    rem--;
+    if (rem <= 0) { clearTimer(); return; }
+    updateTimerNum(rem);
+  }, 1000);
+}
+function clearTimer() {
+  clearInterval(audTimerInterval);
+  audTimerInterval = null;
+}
+function updateTimerNum(rem) {
+  const el = document.getElementById('aud-timer-num');
+  if (!el) return;
+  el.textContent = rem;
+  el.className = 'aud-timer-num ' + (rem > 10 ? 'green' : rem > 5 ? 'yellow' : 'red');
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

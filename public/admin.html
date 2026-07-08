@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản Trị - Olympia</title>
+<link rel="stylesheet" href="/css/common.css">
+<style>
+body { background:#f0f4f8; min-height:100vh; }
+.header { background:linear-gradient(135deg,#1a237e,#0d47a1); color:#fff; padding:16px 28px; display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:100; box-shadow:0 2px 12px rgba(0,0,0,.3); }
+.header h1 { font-size:1.2rem; font-weight:700; letter-spacing:.5px; }
+.header .badge-room { background:rgba(255,255,255,.2); padding:4px 14px; border-radius:20px; font-size:.85rem; margin-left:auto; }
+.main { max-width:1200px; margin:0 auto; padding:28px 20px; }
+.tabs { display:flex; gap:4px; margin-bottom:24px; background:#fff; padding:6px; border-radius:12px; box-shadow:0 1px 6px rgba(0,0,0,.08); }
+.tab { flex:1; padding:10px; text-align:center; cursor:pointer; border-radius:8px; font-size:.88rem; font-weight:600; color:#607d8b; transition:.15s; }
+.tab.active { background:linear-gradient(135deg,#1565C0,#1976d2); color:#fff; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* Questions panel */
+.q-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+.q-filter { display:flex; gap:8px; flex-wrap:wrap; }
+.round-chip { padding:6px 16px; border-radius:20px; font-size:.82rem; font-weight:600; cursor:pointer; border:2px solid transparent; transition:.15s; }
+.round-chip.khoiding { background:#e3f2fd; color:#1565c0; }
+.round-chip.khoiding.active { background:#1565c0; color:#fff; }
+.round-chip.vuotcnv { background:#f3e5f5; color:#6a1b9a; }
+.round-chip.vuotcnv.active { background:#6a1b9a; color:#fff; }
+.round-chip.tangtoc { background:#e8f5e9; color:#2e7d32; }
+.round-chip.tangtoc.active { background:#2e7d32; color:#fff; }
+.round-chip.vedich { background:#fff3e0; color:#e65100; }
+.round-chip.vedich.active { background:#e65100; color:#fff; }
+.round-chip.all { background:#f5f5f5; color:#546e7a; }
+.round-chip.all.active { background:#546e7a; color:#fff; }
+
+/* Question form */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:200; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:.2s; }
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal { background:#fff; border-radius:16px; padding:28px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto; animation:slideIn .2s; }
+.modal h2 { font-size:1.1rem; margin-bottom:20px; color:#1a237e; display:flex; align-items:center; gap:8px; }
+.modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:20px; }
+
+/* Import panel */
+.import-zone { border:3px dashed #b0bec5; border-radius:16px; padding:48px; text-align:center; cursor:pointer; transition:.2s; background:#fafafa; }
+.import-zone:hover, .import-zone.drag { border-color:#1565C0; background:#e3f2fd; }
+.import-zone .icon { font-size:3rem; }
+.import-result { margin-top:16px; padding:16px; border-radius:10px; font-size:.9rem; }
+.import-result.success { background:#e8f5e9; color:#2e7d32; }
+.import-result.error { background:#ffebee; color:#c62828; }
+
+/* Games panel */
+.game-card { border:1.5px solid #e0e0e0; border-radius:12px; padding:18px; margin-bottom:12px; display:flex; align-items:center; gap:16px; background:#fff; }
+.game-card:hover { border-color:#90caf9; }
+.game-card .gname { font-weight:700; font-size:1rem; }
+.game-card .gid { font-family:monospace; font-size:.9rem; color:#1565c0; background:#e3f2fd; padding:2px 10px; border-radius:6px; }
+.game-card .gstatus { margin-left:auto; }
+.game-card .gactions { display:flex; gap:8px; }
+
+/* Excel template info */
+.template-table { width:100%; border-collapse:collapse; font-size:.85rem; }
+.template-table th { background:#1565c0; color:#fff; padding:8px 12px; }
+.template-table td { padding:8px 12px; border-bottom:1px solid #e0e0e0; }
+.template-table tr:nth-child(even) td { background:#f5f5f5; }
+
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+.stat-card { background:#fff; border-radius:12px; padding:20px; text-align:center; box-shadow:0 1px 6px rgba(0,0,0,.06); }
+.stat-card .num { font-size:2rem; font-weight:800; }
+.stat-card .lbl { font-size:.8rem; color:#78909c; margin-top:4px; font-weight:600; text-transform:uppercase; }
+.stat-card.blue .num { color:#1565c0; }
+.stat-card.purple .num { color:#6a1b9a; }
+.stat-card.green .num { color:#2e7d32; }
+.stat-card.orange .num { color:#e65100; }
+
+@media(max-width:640px) { .stat-grid{grid-template-columns:repeat(2,1fr)} .q-toolbar{flex-direction:column;align-items:stretch} }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="header">
+  <div>⚙️</div>
+  <h1>QUẢN TRỊ - ĐƯỜNG LÊN ĐỈNH OLYMPIA</h1>
+  <div class="badge-room" id="stats-badge">Đang tải...</div>
+</div>
+
+<div class="main">
+  <!-- Stats -->
+  <div class="stat-grid" id="stat-grid">
+    <div class="stat-card blue"><div class="num" id="stat-kd">-</div><div class="lbl">Khởi Động</div></div>
+    <div class="stat-card purple"><div class="num" id="stat-vcnv">-</div><div class="lbl">VCNV</div></div>
+    <div class="stat-card green"><div class="num" id="stat-tt">-</div><div class="lbl">Tăng Tốc</div></div>
+    <div class="stat-card orange"><div class="num" id="stat-vd">-</div><div class="lbl">Về Đích</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('questions')">📋 Câu Hỏi</div>
+    <div class="tab" onclick="switchTab('import')">📥 Import Excel</div>
+    <div class="tab" onclick="switchTab('games')">🎮 Trò Chơi</div>
+    <div class="tab" onclick="switchTab('template')">📄 Mẫu Excel</div>
+  </div>
+
+  <!-- QUESTIONS TAB -->
+  <div id="tab-questions" class="tab-content active">
+    <div class="q-toolbar">
+      <div class="q-filter">
+        <span class="round-chip all active" onclick="filterRound('all',this)">Tất cả</span>
+        <span class="round-chip khoiding" onclick="filterRound('khoiding',this)">Khởi Động</span>
+        <span class="round-chip vuotcnv" onclick="filterRound('vuotcnv',this)">VCNV</span>
+        <span class="round-chip tangtoc" onclick="filterRound('tangtoc',this)">Tăng Tốc</span>
+        <span class="round-chip vedich" onclick="filterRound('vedich',this)">Về Đích</span>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <input id="search-q" type="text" placeholder="🔍 Tìm câu hỏi..." style="padding:8px 14px;border:1.5px solid #cfd8dc;border-radius:8px;font-size:.88rem;width:220px;" oninput="filterQuestions()">
+        <button class="btn btn-primary" onclick="openModal()">+ Thêm câu hỏi</button>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="table" id="q-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Phần Thi</th>
+            <th>Câu Hỏi</th>
+            <th>Đáp Án</th>
+            <th>Điểm</th>
+            <th>T/G</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody id="q-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- IMPORT TAB -->
+  <div id="tab-import" class="tab-content">
+    <div class="card">
+      <h2 style="margin-bottom:16px;color:#1a237e;">📥 Import Câu Hỏi từ Excel</h2>
+      <div class="import-zone" id="import-zone" onclick="document.getElementById('excel-input').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="handleDrop(event)">
+        <div class="icon">📊</div>
+        <div style="font-size:1.1rem;font-weight:700;margin:12px 0 6px;color:#1565c0;">Kéo thả file Excel hoặc Click để chọn</div>
+        <div style="font-size:.85rem;color:#78909c;">Hỗ trợ .xlsx, .xls — Mỗi sheet = một phần thi</div>
+      </div>
+      <input type="file" id="excel-input" accept=".xlsx,.xls" style="display:none" onchange="handleFileSelect(this.files[0])">
+      <div id="import-result"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-secondary" onclick="downloadTemplate()">📄 Tải mẫu Excel</button>
+        <span style="font-size:.82rem;color:#78909c;">Import sẽ thêm vào câu hỏi hiện có</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAMES TAB -->
+  <div id="tab-games" class="tab-content">
+    <div class="card" style="margin-bottom:20px;">
+      <h2 style="margin-bottom:16px;color:#1a237e;">🎮 Tạo Phòng Chơi Mới</h2>
+      <div style="display:flex;gap:10px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;margin:0;">
+          <label>Tên phòng / Tên trận đấu</label>
+          <input id="game-name" type="text" placeholder="VD: Olympia 2024 - Quý 1 Tháng 1">
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="createGame()">Tạo Phòng</button>
+      </div>
+    </div>
+    <div id="games-list"></div>
+  </div>
+
+  <!-- TEMPLATE TAB -->
+  <div id="tab-template" class="tab-content">
+    <div class="card">
+      <h2 style="margin-bottom:16px;color:#1a237e;">📄 Hướng Dẫn Nhập Excel</h2>
+      <p style="margin-bottom:20px;color:#546e7a;font-size:.9rem;">File Excel cần có <strong>4 sheet</strong> tương ứng với 4 phần thi. Tên sheet và cột như sau:</p>
+
+      <div style="margin-bottom:28px;">
+        <h3 style="color:#1565c0;margin-bottom:10px;">Tên Sheet (tên phần thi)</h3>
+        <table class="template-table">
+          <tr><th>Tên Sheet</th><th>Phần Thi</th><th>Mô Tả</th></tr>
+          <tr><td><code>khoiding</code> hoặc <code>Khởi động</code></td><td>Khởi Động</td><td>Câu hỏi 15 giây, trả lời tự do</td></tr>
+          <tr><td><code>vuotcnv</code> hoặc <code>VCNV</code></td><td>Vượt Chướng Ngại Vật</td><td>Đoán từ khoá từng chữ cái</td></tr>
+          <tr><td><code>tangtoc</code> hoặc <code>Tăng tốc</code></td><td>Tăng Tốc</td><td>Câu hỏi nhanh, buzz tranh giành</td></tr>
+          <tr><td><code>vedich</code> hoặc <code>Về đích</code></td><td>Về Đích</td><td>Câu hỏi trắc nghiệm leo thang</td></tr>
+        </table>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <h3 style="color:#1565c0;margin-bottom:10px;">Các Cột Trong Mỗi Sheet</h3>
+        <table class="template-table">
+          <tr><th>Tên Cột</th><th>Tên Cột (Tiếng Việt)</th><th>Bắt Buộc</th><th>Ví Dụ</th></tr>
+          <tr><td>question</td><td>câu hỏi</td><td>✅</td><td>Thủ đô của Pháp là gì?</td></tr>
+          <tr><td>answer</td><td>đáp án</td><td>✅</td><td>Paris</td></tr>
+          <tr><td>options</td><td>lựa chọn</td><td>❌</td><td>Paris|London|Berlin|Rome</td></tr>
+          <tr><td>time_limit</td><td>thời gian</td><td>❌</td><td>15 (giây, mặc định 15)</td></tr>
+          <tr><td>score</td><td>điểm</td><td>❌</td><td>10 (mặc định 10)</td></tr>
+          <tr><td>hint</td><td>gợi ý</td><td>❌</td><td>Thành phố ánh sáng</td></tr>
+        </table>
+      </div>
+
+      <p style="font-size:.88rem;color:#78909c;background:#f5f5f5;padding:14px;border-radius:8px;">
+        💡 <strong>Lưu ý:</strong> Phần <strong>options</strong> dùng dấu <code>|</code> để ngăn cách các lựa chọn (dành cho Về Đích - trắc nghiệm). 
+        Ví dụ: <code>Paris|London|Berlin|Rome</code>
+      </p>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="downloadTemplate()">📥 Tải File Mẫu Excel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Question Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2>✏️ <span id="modal-title">Thêm Câu Hỏi</span></h2>
+    <input type="hidden" id="q-id">
+    <div class="form-group">
+      <label>Phần Thi *</label>
+      <select id="q-round">
+        <option value="khoiding">Khởi Động</option>
+        <option value="vuotcnv">Vượt Chướng Ngại Vật (VCNV)</option>
+        <option value="tangtoc">Tăng Tốc</option>
+        <option value="vedich">Về Đích</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Câu Hỏi *</label>
+      <textarea id="q-question" placeholder="Nhập nội dung câu hỏi..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Đáp Án *</label>
+      <input id="q-answer" type="text" placeholder="Đáp án chính xác">
+    </div>
+    <div class="form-group">
+      <label>Lựa Chọn (cho Về Đích - dùng | ngăn cách)</label>
+      <input id="q-options" type="text" placeholder="VD: Paris|London|Berlin|Rome">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>Thời Gian (giây)</label>
+        <input id="q-time" type="number" value="15" min="5" max="120">
+      </div>
+      <div class="form-group">
+        <label>Điểm</label>
+        <input id="q-score" type="number" value="10" min="5" max="100">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Gợi Ý (hint)</label>
+      <input id="q-hint" type="text" placeholder="Gợi ý cho câu hỏi (tuỳ chọn)">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Huỷ</button>
+      <button class="btn btn-primary" onclick="saveQuestion()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allQuestions = [];
+let currentFilter = 'all';
+const ROUND_LABELS = { khoiding:'Khởi Động', vuotcnv:'VCNV', tangtoc:'Tăng Tốc', vedich:'Về Đích' };
+const ROUND_CLASSES = { khoiding:'badge-blue', vuotcnv:'badge badge-gold', tangtoc:'badge-green', vedich:'badge-orange' };
+
+// Toast
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  setTimeout(() => { t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+// Tab switching
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i)=> t.classList.toggle('active', ['questions','import','games','template'][i]===name));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name==='games') loadGames();
+}
+
+// Load questions
+async function loadQuestions() {
+  const res = await fetch('/api/questions');
+  allQuestions = await res.json();
+  updateStats();
+  renderQuestions();
+}
+
+function updateStats() {
+  const counts = { khoiding:0, vuotcnv:0, tangtoc:0, vedich:0 };
+  allQuestions.forEach(q => { if(counts[q.round]!==undefined) counts[q.round]++; });
+  document.getElementById('stat-kd').textContent = counts.khoiding;
+  document.getElementById('stat-vcnv').textContent = counts.vuotcnv;
+  document.getElementById('stat-tt').textContent = counts.tangtoc;
+  document.getElementById('stat-vd').textContent = counts.vedich;
+  document.getElementById('stats-badge').textContent = `Tổng: ${allQuestions.length} câu hỏi`;
+}
+
+function filterRound(round, el) {
+  currentFilter = round;
+  document.querySelectorAll('.round-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderQuestions();
+}
+
+function filterQuestions() { renderQuestions(); }
+
+function renderQuestions() {
+  const search = document.getElementById('search-q').value.toLowerCase();
+  const filtered = allQuestions.filter(q => {
+    if (currentFilter !== 'all' && q.round !== currentFilter) return false;
+    if (search && !q.question.toLowerCase().includes(search) && !q.answer.toLowerCase().includes(search)) return false;
+    return true;
+  });
+  const tbody = document.getElementById('q-tbody');
+  tbody.innerHTML = filtered.map((q, i) => `
+    <tr>
+      <td style="color:#90a4ae;font-size:.8rem;">${i+1}</td>
+      <td><span class="badge ${ROUND_CLASSES[q.round]||'badge-blue'}">${ROUND_LABELS[q.round]||q.round}</span></td>
+      <td style="max-width:320px;">
+        <div style="font-weight:600;margin-bottom:2px;">${escHtml(q.question)}</div>
+        ${q.hint?`<div style="font-size:.78rem;color:#78909c;">💡 ${escHtml(q.hint)}</div>`:''}
+      </td>
+      <td><strong style="color:#2e7d32;">${escHtml(q.answer)}</strong>${q.options?`<div style="font-size:.75rem;color:#90a4ae;">${escHtml(q.options)}</div>`:''}</td>
+      <td><span class="badge badge-gold">${q.score||10}đ</span></td>
+      <td>${q.time_limit||15}s</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="editQuestion(${q.id})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
+  if(!filtered.length) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:#90a4ae;">Không có câu hỏi nào</td></tr>';
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Modal
+function openModal(q) {
+  document.getElementById('modal-title').textContent = q ? 'Sửa Câu Hỏi' : 'Thêm Câu Hỏi';
+  document.getElementById('q-id').value = q ? q.id : '';
+  document.getElementById('q-round').value = q ? q.round : 'khoiding';
+  document.getElementById('q-question').value = q ? q.question : '';
+  document.getElementById('q-answer').value = q ? q.answer : '';
+  document.getElementById('q-options').value = q ? (q.options||'') : '';
+  document.getElementById('q-time').value = q ? q.time_limit : 15;
+  document.getElementById('q-score').value = q ? q.score : 10;
+  document.getElementById('q-hint').value = q ? (q.hint||'') : '';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+document.getElementById('modal-overlay').addEventListener('click', e => { if(e.target===e.currentTarget)closeModal(); });
+
+function editQuestion(id) { openModal(allQuestions.find(q=>q.id==id)); }
+
+async function saveQuestion() {
+  const id = document.getElementById('q-id').value;
+  const data = {
+    round: document.getElementById('q-round').value,
+    question: document.getElementById('q-question').value.trim(),
+    answer: document.getElementById('q-answer').value.trim(),
+    options: document.getElementById('q-options').value.trim(),
+    time_limit: parseInt(document.getElementById('q-time').value)||15,
+    score: parseInt(document.getElementById('q-score').value)||10,
+    hint: document.getElementById('q-hint').value.trim()
+  };
+  if(!data.question||!data.answer){ toast('Vui lòng nhập câu hỏi và đáp án','error'); return; }
+  const url = id ? `/api/questions/${id}` : '/api/questions';
+  const method = id ? 'PUT' : 'POST';
+  const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+  if(res.ok){ toast(id?'Đã cập nhật câu hỏi':'Đã thêm câu hỏi','success'); closeModal(); loadQuestions(); }
+  else toast('Lỗi lưu câu hỏi','error');
+}
+
+async function deleteQuestion(id) {
+  if(!confirm('Xoá câu hỏi này?')) return;
+  await fetch(`/api/questions/${id}`, {method:'DELETE'});
+  toast('Đã xoá','success');
+  loadQuestions();
+}
+
+// Excel Import
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('import-zone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) handleFileSelect(file);
+}
+async function handleFileSelect(file) {
+  if(!file) return;
+  const resultEl = document.getElementById('import-result');
+  resultEl.innerHTML = '<div style="padding:12px;color:#1565c0;">⏳ Đang xử lý...</div>';
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const res = await fetch('/api/questions/import/excel', {method:'POST', body:formData});
+    const data = await res.json();
+    if(res.ok){
+      resultEl.innerHTML = `<div class="import-result success">✅ Import thành công <strong>${data.imported} câu hỏi</strong>${data.errors?.length?`<br>⚠️ ${data.errors.length} lỗi: ${data.errors.slice(0,3).join('; ')}`:''}
+      </div>`;
+      toast(`Import ${data.imported} câu hỏi thành công`,'success');
+      loadQuestions();
+    } else {
+      resultEl.innerHTML = `<div class="import-result error">❌ Lỗi: ${data.error}</div>`;
+    }
+  } catch(e){ resultEl.innerHTML=`<div class="import-result error">❌ Lỗi kết nối</div>`; }
+}
+
+// Games
+async function loadGames() {
+  const res = await fetch('/api/games');
+  const games = await res.json();
+  const el = document.getElementById('games-list');
+  if(!games.length){ el.innerHTML='<div style="text-align:center;padding:40px;color:#90a4ae;">Chưa có phòng chơi nào. Tạo mới bên trên!</div>'; return; }
+  el.innerHTML = games.map(g=>`
+    <div class="game-card">
+      <div>
+        <div class="gname">${escHtml(g.name)}</div>
+        <div style="margin-top:4px;font-size:.82rem;color:#78909c;">Tạo lúc: ${new Date(g.created_at).toLocaleString('vi')}</div>
+      </div>
+      <div class="gid"># ${g.id}</div>
+      <div class="gstatus">
+        <span class="badge ${g.status==='playing'?'badge-green':g.status==='finished'?'badge-red':'badge-blue'}">${g.status==='playing'?'Đang chơi':g.status==='finished'?'Kết thúc':'Chờ'}</span>
+      </div>
+      <div class="gactions">
+        <button class="btn btn-primary btn-sm" onclick="openMC('${g.id}')">🎙️ MC</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteGame('${g.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openMC(id) { window.open(`/mc?game=${id}`,'_blank'); }
+
+async function createGame() {
+  const name = document.getElementById('game-name').value.trim();
+  if(!name){ toast('Vui lòng nhập tên phòng','error'); return; }
+  const res = await fetch('/api/games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});
+  const g = await res.json();
+  toast(`Tạo phòng thành công! Mã: ${g.id}`,'success');
+  document.getElementById('game-name').value='';
+  loadGames();
+}
+
+async function deleteGame(id) {
+  if(!confirm('Xoá phòng chơi này?')) return;
+  await fetch(`/api/games/${id}`,{method:'DELETE'});
+  toast('Đã xoá phòng','success');
+  loadGames();
+}
+
+// Download template
+function downloadTemplate() {
+  const header = 'question\tanswer\toptions\ttime_limit\tscore\thint';
+  const sampleKD = 'Thủ đô của Pháp là gì?\tParis\t\t15\t10\tThành phố ánh sáng';
+  const sampleTT = 'Năm thành lập nước CHXHCN Việt Nam?\t1976\t\t10\t10\t';
+  const sampleVCNV = 'Từ khoá là tên một vĩ nhân Việt Nam\tBác Hồ\t\t30\t20\tSinh năm 1890';
+  const sampleVD = 'Số Pi xấp xỉ bằng?\t3.14\t3.14|2.71|1.41|1.73\t30\t40\t';
+  toast('Tính năng tải template - vui lòng tự tạo file Excel với 4 sheet: khoiding, vuotcnv, tangtoc, vedich','info');
+}
+
+// Init
+loadQuestions();
+</script>
+</body>
+</html>

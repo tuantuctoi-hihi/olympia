@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thí Sinh - Olympia</title>
+<link rel="stylesheet" href="/css/common.css">
+<style>
+body { background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%); min-height:100vh; color:#f1f5f9; }
+
+/* Join */
+.join-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+.join-card { background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12); border-radius:20px; padding:40px 32px; width:100%; max-width:400px; text-align:center; }
+.join-logo { font-size:2.5rem; font-weight:900; color:#f9fafb; }
+.join-logo span { color:#fbbf24; }
+.join-card p { color:#94a3b8; margin:8px 0 28px; }
+.join-card input { background:rgba(255,255,255,.08); border:1.5px solid rgba(255,255,255,.2); color:#f1f5f9; border-radius:10px; padding:12px 16px; width:100%; font-size:1rem; margin-bottom:12px; }
+.join-card input::placeholder { color:#64748b; }
+.join-card input:focus { outline:none; border-color:#6366f1; }
+
+/* Game UI */
+.game-wrap { padding:20px; max-width:800px; margin:0 auto; }
+.player-header { background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12); border-radius:14px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:center; gap:16px; }
+.player-name-display { font-size:1.1rem; font-weight:700; }
+.player-score-display { font-size:1.8rem; font-weight:900; color:#fbbf24; margin-left:auto; }
+.player-score-label { font-size:.75rem; color:#94a3b8; text-align:right; }
+
+/* Round header */
+.round-header { text-align:center; margin-bottom:24px; }
+.round-badge { display:inline-block; padding:8px 24px; border-radius:20px; font-size:.9rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+.round-khoiding { background:#1d4ed8; }
+.round-vuotcnv { background:#6d28d9; }
+.round-tangtoc { background:#065f46; }
+.round-vedich { background:#92400e; }
+
+/* Question card */
+.q-card { background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12); border-radius:18px; padding:28px; margin-bottom:20px; animation:slideIn .25s; }
+.q-card .q-num { font-size:.82rem; color:#64748b; font-weight:600; margin-bottom:10px; }
+.q-card .q-text { font-size:1.15rem; font-weight:600; line-height:1.65; color:#f1f5f9; margin-bottom:20px; }
+.q-card .q-hint { background:rgba(59,130,246,.15); border:1px solid rgba(59,130,246,.3); padding:10px 14px; border-radius:8px; font-size:.85rem; color:#93c5fd; margin-bottom:16px; }
+
+/* Options (MCQ) */
+.options-grid { display:grid; gap:10px; }
+.opt-btn { background:rgba(255,255,255,.06); border:2px solid rgba(255,255,255,.15); border-radius:12px; padding:14px 18px; text-align:left; cursor:pointer; font-size:.95rem; color:#f1f5f9; display:flex; align-items:center; gap:12px; transition:.15s; }
+.opt-btn:hover:not(:disabled) { border-color:#6366f1; background:rgba(99,102,241,.15); }
+.opt-btn:disabled { opacity:.6; cursor:not-allowed; }
+.opt-btn.selected { border-color:#6366f1; background:rgba(99,102,241,.2); }
+.opt-btn.correct { border-color:#059669; background:rgba(5,150,105,.2); }
+.opt-btn.wrong { border-color:#dc2626; background:rgba(220,38,38,.15); }
+.opt-letter { width:32px; height:32px; border-radius:8px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.9rem; flex-shrink:0; }
+
+/* Answer input */
+.answer-input-wrap { display:flex; gap:10px; }
+.answer-input { flex:1; background:rgba(255,255,255,.08); border:2px solid rgba(255,255,255,.2); color:#f1f5f9; border-radius:12px; padding:14px 18px; font-size:1rem; }
+.answer-input:focus { outline:none; border-color:#6366f1; background:rgba(99,102,241,.1); }
+.answer-input::placeholder { color:#64748b; }
+.answer-input:disabled { opacity:.5; cursor:not-allowed; }
+
+/* BUZZ button */
+.buzz-section { text-align:center; padding:32px 0; }
+.buzz-btn { width:180px; height:180px; border-radius:50%; background:radial-gradient(circle,#dc2626,#b91c1c); border:6px solid #fca5a5; font-size:1.4rem; font-weight:900; color:#fff; cursor:pointer; transition:.15s; box-shadow:0 0 40px rgba(220,38,38,.4); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.buzz-btn:hover { transform:scale(1.05); box-shadow:0 0 60px rgba(220,38,38,.6); }
+.buzz-btn:disabled { background:radial-gradient(circle,#374151,#1f2937); border-color:#4b5563; box-shadow:none; }
+.buzz-btn.buzzed { background:radial-gradient(circle,#d97706,#b45309); border-color:#fde68a; box-shadow:0 0 40px rgba(217,119,6,.5); animation:buzzerPop .3s; }
+.buzz-position { font-size:.85rem; color:#94a3b8; margin-top:12px; }
+.buzz-queue-display { margin:16px auto; max-width:320px; }
+.buzz-queue-item { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:8px 14px; margin-bottom:6px; display:flex; align-items:center; gap:8px; font-size:.88rem; }
+.buzz-queue-item.mine { border-color:#fbbf24; background:rgba(251,191,36,.1); }
+
+/* VCNV letters */
+.vcnv-section { text-align:center; padding:20px 0; }
+.vcnv-word { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:24px; }
+.vcnv-letter-box { width:52px; height:60px; background:rgba(99,102,241,.2); border:2px solid rgba(99,102,241,.4); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:800; color:#a5b4fc; transition:.3s; }
+.vcnv-letter-box.hidden { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.15); color:transparent; }
+
+/* Timer */
+.timer-bar-wrap { background:rgba(255,255,255,.1); border-radius:8px; height:10px; overflow:hidden; margin-bottom:20px; }
+.timer-bar { height:100%; border-radius:8px; transition:width 1s linear; }
+.timer-bar.green { background:linear-gradient(90deg,#059669,#34d399); }
+.timer-bar.yellow { background:linear-gradient(90deg,#d97706,#fbbf24); }
+.timer-bar.red { background:linear-gradient(90deg,#dc2626,#f87171); }
+.timer-text { text-align:center; font-size:.82rem; color:#94a3b8; margin-top:4px; }
+
+/* States */
+.waiting-state { text-align:center; padding:48px 20px; }
+.waiting-state .icon { font-size:4rem; margin-bottom:16px; }
+.waiting-state .msg { font-size:1.1rem; font-weight:600; color:#94a3b8; }
+.result-feedback { border-radius:12px; padding:14px 20px; font-size:1rem; font-weight:700; text-align:center; margin-top:12px; animation:slideIn .2s; }
+.result-correct { background:rgba(5,150,105,.2); border:2px solid #059669; color:#6ee7b7; }
+.result-wrong { background:rgba(220,38,38,.15); border:2px solid #dc2626; color:#fca5a5; }
+
+/* Scoreboard mini */
+.score-mini { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:16px; margin-bottom:16px; }
+.score-mini h4 { font-size:.78rem; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:10px; }
+.score-row { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:.88rem; }
+.score-row:last-child { border:none; }
+.score-row.me { color:#fbbf24; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- JOIN -->
+<div id="join-screen" class="join-wrap">
+  <div class="join-card">
+    <div class="join-logo">⭐ <span>OLYMPIA</span></div>
+    <p>Nhập thông tin để tham gia thi đấu</p>
+    <input id="join-game-id" type="text" placeholder="Mã phòng (hỏi MC)" style="text-transform:uppercase;font-family:monospace;font-size:1.1rem;letter-spacing:2px;text-align:center;">
+    <input id="join-name" type="text" placeholder="Tên của bạn *" maxlength="30">
+    <input id="join-school" type="text" placeholder="Trường / Lớp" maxlength="50">
+    <button class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);" onclick="joinGame()">Tham Gia 🎓</button>
+  </div>
+</div>
+
+<!-- GAME UI -->
+<div id="game-screen" style="display:none;">
+  <div class="game-wrap">
+    <div class="player-header">
+      <div>
+        <div class="player-name-display" id="p-name">-</div>
+        <div style="font-size:.78rem;color:#64748b;" id="p-school">-</div>
+      </div>
+      <div style="flex:1;text-align:center;">
+        <div id="round-badge-el" class="round-badge round-khoiding">Khởi Động</div>
+      </div>
+      <div>
+        <div class="player-score-display" id="p-score">0</div>
+        <div class="player-score-label">điểm</div>
+      </div>
+    </div>
+
+    <!-- Scoreboard mini -->
+    <div class="score-mini">
+      <h4>Bảng Điểm Hiện Tại</h4>
+      <div id="score-mini-list"></div>
+    </div>
+
+    <!-- Main area -->
+    <div id="main-area"></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+let socket, gameId, playerId, playerName, state = null;
+let timerInterval = null;
+let timerMax = 15;
+let answered = false;
+let buzzed = false;
+
+const urlGame = new URLSearchParams(location.search).get('game');
+if (urlGame) document.getElementById('join-game-id').value = urlGame;
+
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3500);
+}
+
+function joinGame() {
+  gameId = document.getElementById('join-game-id').value.trim().toUpperCase();
+  playerName = document.getElementById('join-name').value.trim();
+  const school = document.getElementById('join-school').value.trim();
+  if (!gameId) { toast('Nhập mã phòng','error'); return; }
+  if (!playerName) { toast('Nhập tên của bạn','error'); return; }
+
+  socket = io();
+  socket.on('connect', () => socket.emit('join', { gameId, role:'player', playerName, school }));
+  socket.on('joined', d => {
+    playerId = d.playerId;
+    document.getElementById('join-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    document.getElementById('p-name').textContent = playerName;
+    document.getElementById('p-school').textContent = school||'';
+    toast('Đã vào phòng! Chờ MC bắt đầu...','success');
+  });
+  socket.on('error', msg => toast(msg,'error'));
+  socket.on('state', s => { state = s; renderState(); });
+  socket.on('notification', d => toast(d.message, d.type||'info'));
+  socket.on('answer:result', onAnswerResult);
+  socket.on('player:buzzed', onBuzzed);
+  socket.on('timerEnd', () => { clearTimerDisplay(); toast('Hết giờ!','error'); });
+  socket.on('revealAnswer', d => {
+    toast(`Đáp án: ${d.answer}`, 'info');
+    answered = true;
+    buzzed = false;
+    renderMainArea();
+  });
+  socket.on('gameEnd', d => {
+    const w = d.winner;
+    toast(`🏆 KẾT THÚC! ${w?w.name+' chiến thắng với '+w.score+' điểm':''}`,'success');
+  });
+}
+
+function renderState() {
+  if (!state) return;
+  const me = state.players?.find(p => p.id == playerId);
+  if (me) {
+    document.getElementById('p-score').textContent = me.score;
+  }
+  const rbEl = document.getElementById('round-badge-el');
+  const rMap = { khoiding:'Khởi Động round-khoiding', vuotcnv:'Vượt Chướng Ngại Vật round-vuotcnv', tangtoc:'Tăng Tốc round-tangtoc', vedich:'Về Đích round-vedich' };
+  const parts = (rMap[state.currentRound]||'').split(' ');
+  rbEl.textContent = parts[0];
+  rbEl.className = 'round-badge ' + (parts[1]||'');
+
+  renderScoreMini();
+  renderMainArea();
+
+  if (state.roundState === 'question' && state.activeQuestion && !answered) {
+    startTimerDisplay(state.activeQuestion.time_limit || 15);
+  } else if (state.roundState !== 'question') {
+    clearTimerDisplay();
+    if (state.roundState === 'idle') { answered = false; buzzed = false; }
+  }
+}
+
+function renderScoreMini() {
+  const el = document.getElementById('score-mini-list');
+  if (!state?.players?.length) { el.innerHTML='<div style="color:#64748b;font-size:.82rem;">Chờ thí sinh tham gia...</div>'; return; }
+  const sorted = [...state.players].sort((a,b) => b.score - a.score);
+  el.innerHTML = sorted.map((p,i) => `
+    <div class="score-row ${p.id==playerId?'me':''}">
+      <span>${['🥇','🥈','🥉','4️⃣'][i]||i+1}</span>
+      <span style="flex:1;">${escHtml(p.name)}${p.id==playerId?' (bạn)':''}</span>
+      <span style="font-weight:800;">${p.score}</span>
+    </div>
+  `).join('');
+}
+
+function renderMainArea() {
+  const el = document.getElementById('main-area');
+  if (!state) { el.innerHTML=''; return; }
+
+  if (state.status === 'waiting') {
+    el.innerHTML = `<div class="waiting-state"><div class="icon">⏳</div><div class="msg">Chờ MC bắt đầu trò chơi...</div></div>`;
+    return;
+  }
+  if (state.status === 'finished') {
+    el.innerHTML = `<div class="waiting-state"><div class="icon">🏆</div><div class="msg">Trò chơi đã kết thúc!</div></div>`;
+    return;
+  }
+  if (state.roundState === 'idle' || !state.activeQuestion) {
+    el.innerHTML = `<div class="waiting-state"><div class="icon">🎯</div><div class="msg">Chờ câu hỏi tiếp theo...</div></div>`;
+    return;
+  }
+
+  const aq = state.activeQuestion;
+  const disabled = answered || state.roundState === 'answered';
+  const showAnswer = state.roundState === 'answered';
+
+  // Timer bar
+  const timerHtml = `
+    <div class="timer-bar-wrap"><div class="timer-bar green" id="timer-bar" style="width:100%;"></div></div>
+    <div class="timer-text" id="timer-text">${aq.time_limit||15} giây</div>
+  `;
+
+  if (state.currentRound === 'tangtoc') {
+    // BUZZ mode
+    const myBuzz = state.buzzQueue?.find(b => b.playerId == playerId);
+    const myPos = myBuzz ? state.buzzQueue.indexOf(myBuzz) + 1 : null;
+    el.innerHTML = `
+      <div class="q-card">
+        <div class="q-num">${state.roundName} — Câu ${state.currentQuestionIdx+1}</div>
+        <div class="q-text">${escHtml(aq.question)}</div>
+        ${showAnswer ? `<div class="result-feedback result-correct">✅ Đáp án: ${escHtml(aq.answer)}</div>` : ''}
+      </div>
+      ${timerHtml}
+      <div class="buzz-section">
+        <button class="buzz-btn ${myBuzz?'buzzed':''}" id="buzz-btn" onclick="doBuzz()" ${(myBuzz||disabled)?'disabled':''}>
+          <span style="font-size:2.5rem;">🔔</span>
+          <span>${myBuzz?'ĐÃ BUZZ':'BUZZ!'}</span>
+        </button>
+        ${myBuzz ? `<div class="buzz-position">Bạn buzz thứ <strong>${myPos}</strong></div>` : '<div class="buzz-position">Nhấn nhanh khi biết đáp án!</div>'}
+      </div>
+      <div class="buzz-queue-display">
+        ${state.buzzQueue?.map((b,i) => `<div class="buzz-queue-item ${b.playerId==playerId?'mine':''}"><span>${i+1}.</span><span>${escHtml(b.playerName)}</span>${i===0?'<span style="margin-left:auto;font-size:.75rem;color:#fbbf24;">🎤 Trả lời</span>':''}</div>`).join('')||''}
+      </div>
+    `;
+    return;
+  }
+
+  if (state.currentRound === 'vuotcnv') {
+    const letters = state.vcnvLetters?.length ? state.vcnvLetters : aq.answer.split('').map(()=>'_');
+    el.innerHTML = `
+      <div class="q-card">
+        <div class="q-num">${state.roundName}</div>
+        <div class="q-text">${escHtml(aq.question)}</div>
+      </div>
+      ${timerHtml}
+      <div class="vcnv-section">
+        <div class="vcnv-word">
+          ${letters.map(l => l===' '?'<div style="width:20px;"></div>':`<div class="vcnv-letter-box ${l==='_'?'hidden':''}">${l==='_'?'':l}</div>`).join('')}
+        </div>
+        <div class="answer-input-wrap">
+          <input class="answer-input" id="ans-input" type="text" placeholder="Nhập từ khoá..." ${disabled?'disabled':''}>
+          <button class="btn btn-primary" onclick="submitAnswer()" ${disabled?'disabled':''}>Gửi</button>
+        </div>
+        <div id="answer-feedback"></div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.currentRound === 'vedich') {
+    const options = aq.options ? aq.options.split('|').filter(Boolean) : [];
+    el.innerHTML = `
+      <div class="q-card">
+        <div class="q-num">${state.roundName} — Câu ${state.currentQuestionIdx+1}</div>
+        <div class="q-text">${escHtml(aq.question)}</div>
+        ${aq.hint ? `<div class="q-hint">💡 ${escHtml(aq.hint)}</div>` : ''}
+        <div class="options-grid" id="options-grid">
+          ${options.map((o,i) => {
+            const isCorrect = showAnswer && o.trim().toLowerCase() === aq.answer.trim().toLowerCase();
+            return `<button class="opt-btn ${isCorrect?'correct':''}" id="opt-${i}" onclick="selectOption(this,'${escHtml(o)}','${escHtml(aq.answer)}')" ${disabled?'disabled':''}>
+              <span class="opt-letter">${'ABCD'[i]}</span> ${escHtml(o)}
+            </button>`;
+          }).join('')}
+        </div>
+        ${showAnswer?`<div class="result-feedback result-correct">✅ Đáp án đúng: ${escHtml(aq.answer)}</div>`:''}
+      </div>
+      ${timerHtml}
+    `;
+    return;
+  }
+
+  // Default: Khởi Động - text answer
+  el.innerHTML = `
+    <div class="q-card">
+      <div class="q-num">${state.roundName} — Câu ${state.currentQuestionIdx+1}</div>
+      <div class="q-text">${escHtml(aq.question)}</div>
+      ${aq.hint && showAnswer ? `<div class="q-hint">💡 ${escHtml(aq.hint)}</div>` : ''}
+      ${showAnswer ? `<div class="result-feedback result-correct">✅ Đáp án: ${escHtml(aq.answer)}</div>` : ''}
+    </div>
+    ${timerHtml}
+    <div class="answer-input-wrap" style="margin-bottom:12px;">
+      <input class="answer-input" id="ans-input" type="text" placeholder="Nhập câu trả lời..." ${disabled?'disabled':''}>
+      <button class="btn btn-primary" onclick="submitAnswer()" ${disabled?'disabled':''}>Gửi</button>
+    </div>
+    <div id="answer-feedback"></div>
+  `;
+  const inp = document.getElementById('ans-input');
+  if (inp) inp.addEventListener('keydown', e => { if(e.key==='Enter') submitAnswer(); });
+}
+
+function selectOption(btn, selected, correct) {
+  if (answered) return;
+  answered = true;
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  const isCorrect = selected.trim().toLowerCase() === correct.trim().toLowerCase();
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  socket.emit('player:answer', { gameId, playerId, answer: selected });
+}
+
+function submitAnswer() {
+  const inp = document.getElementById('ans-input');
+  if (!inp || answered) return;
+  const ans = inp.value.trim();
+  if (!ans) { toast('Nhập câu trả lời','error'); return; }
+  answered = true;
+  inp.disabled = true;
+  socket.emit('player:answer', { gameId, playerId, answer: ans });
+}
+
+function doBuzz() {
+  if (buzzed) return;
+  buzzed = true;
+  socket.emit('player:buzz', { gameId, playerId, playerName });
+  toast('Đã buzz!','success');
+}
+
+function onAnswerResult(data) {
+  const el = document.getElementById('answer-feedback');
+  if (el) {
+    el.innerHTML = `<div class="result-feedback ${data.correct?'result-correct':'result-wrong'}">
+      ${data.correct?`✅ Chính xác! +${data.scoreAward} điểm`:`❌ Sai! Đáp án đúng: ${escHtml(data.correctAnswer)}`}
+    </div>`;
+  }
+  toast(data.correct ? `✅ +${data.scoreAward} điểm!` : `❌ Sai rồi!`, data.correct?'success':'error');
+}
+
+function onBuzzed(data) {
+  if (data.playerId != playerId && state?.currentRound === 'tangtoc') {
+    renderMainArea();
+  }
+}
+
+// Timer bar
+let timerBarInterval = null;
+function startTimerDisplay(seconds) {
+  clearTimerDisplay();
+  timerMax = seconds;
+  let remaining = seconds;
+  updateTimerBar(remaining, seconds);
+  timerBarInterval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) { clearTimerDisplay(); return; }
+    updateTimerBar(remaining, seconds);
+  }, 1000);
+}
+function clearTimerDisplay() {
+  clearInterval(timerBarInterval);
+  timerBarInterval = null;
+}
+function updateTimerBar(rem, max) {
+  const bar = document.getElementById('timer-bar');
+  const txt = document.getElementById('timer-text');
+  if (!bar) return;
+  const pct = (rem/max)*100;
+  bar.style.width = pct + '%';
+  bar.className = 'timer-bar ' + (pct > 50 ? 'green' : pct > 25 ? 'yellow' : 'red');
+  if (txt) txt.textContent = rem + ' giây còn lại';
+}
+
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>
